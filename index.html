@@ -210,6 +210,169 @@ async function generate() {
 
 initialize();
 </script>
+<script>
+(function () {
+  const loader = document.createElement("script");
+  loader.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r160/three.min.js";
 
+  loader.onload = function () {
+    const section = document.createElement("section");
+
+    section.style.cssText = `
+      margin:30px auto;
+      max-width:1000px;
+      padding:20px;
+      background:#101020;
+      border:1px solid #39305d;
+      border-radius:18px;
+      color:white;
+      font-family:Arial,sans-serif;
+    `;
+
+    section.innerHTML = `
+      <h2 style="margin:0 0 8px">🎬 3D Movie Engine</h2>
+      <p style="color:#aaa;font-size:14px">
+        Live cinematic preview — your 3D world is coming alive.
+      </p>
+      <div id="sf3d" style="
+        width:100%;height:320px;border-radius:12px;
+        overflow:hidden;background:#080814;
+      "></div>
+      <p style="color:#aaa;font-size:12px">
+        Early engine preview · Full video export is still in development.
+      </p>
+    `;
+
+    document.body.appendChild(section);
+
+    const container = document.getElementById("sf3d");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x080814);
+    scene.fog = new THREE.Fog(0x080814, 8, 25);
+
+    const camera = new THREE.PerspectiveCamera(
+      55, container.clientWidth / 320, 0.1, 100
+    );
+    camera.position.set(5, 4, 8);
+    camera.lookAt(0, 1, 0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias:true });
+    renderer.setSize(container.clientWidth, 320);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xb8c5ff, 0x171020, 2));
+
+    const light = new THREE.DirectionalLight(0xffffff, 3);
+    light.position.set(4, 8, 5);
+    light.castShadow = true;
+    scene.add(light);
+
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(40, 40),
+      new THREE.MeshStandardMaterial({ color:0x171725, roughness:0.9 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.05;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const grid = new THREE.GridHelper(40, 40, 0x514080, 0x29243d);
+    grid.position.y = 0;
+    scene.add(grid);
+
+    const portal = new THREE.Mesh(
+      new THREE.TorusGeometry(1.3, 0.09, 16, 80),
+      new THREE.MeshStandardMaterial({
+        color:0x9b55ff,
+        emissive:0x781aff,
+        emissiveIntensity:3
+      })
+    );
+    portal.position.set(0, 1.6, -3);
+    scene.add(portal);
+
+    const character = new THREE.Group();
+    scene.add(character);
+
+    const material = color => new THREE.MeshStandardMaterial({
+      color, roughness:0.7
+    });
+
+    function block(w,h,d,color,x,y,z) {
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(w,h,d), material(color)
+      );
+      mesh.position.set(x,y,z);
+      mesh.castShadow = true;
+      character.add(mesh);
+      return mesh;
+    }
+
+    block(0.85,0.9,0.45,0x2878ff,0,1.35,0);
+    block(0.7,0.7,0.7,0xffc58a,0,2.15,0);
+    block(0.18,0.12,0.05,0x171717,-0.16,2.2,0.36);
+    block(0.18,0.12,0.05,0x171717,0.16,2.2,0.36);
+
+    const leftArm = block(0.25,0.85,0.3,0xffc58a,-0.58,1.4,0);
+    const rightArm = block(0.25,0.85,0.3,0xffc58a,0.58,1.4,0);
+    const leftLeg = block(0.3,0.75,0.35,0x202c50,-0.23,0.5,0);
+    const rightLeg = block(0.3,0.75,0.35,0x202c50,0.23,0.5,0);
+
+    const stars = new THREE.Group();
+    for(let i=0;i<80;i++){
+      const star = new THREE.Mesh(
+        new THREE.SphereGeometry(0.025,6,6),
+        new THREE.MeshBasicMaterial({color:0xffffff})
+      );
+      star.position.set(
+        (Math.random()-0.5)*25,
+        Math.random()*12,
+        -Math.random()*20
+      );
+      stars.add(star);
+    }
+    scene.add(stars);
+
+    function animate(time) {
+      requestAnimationFrame(animate);
+      const t = time * 0.001;
+
+      character.position.y = Math.sin(t*2)*0.06;
+      character.rotation.y = Math.sin(t*0.5)*0.15;
+
+      leftArm.rotation.z = Math.sin(t*2)*0.25;
+      rightArm.rotation.z = -Math.sin(t*2)*0.25;
+      leftLeg.rotation.x = Math.sin(t*2)*0.18;
+      rightLeg.rotation.x = -Math.sin(t*2)*0.18;
+
+      portal.rotation.z = t*0.4;
+      portal.material.emissiveIntensity = 2.5 + Math.sin(t*3)*0.8;
+
+      camera.position.x = Math.sin(t*0.18)*5;
+      camera.lookAt(0,1.3,-0.3);
+
+      renderer.render(scene,camera);
+    }
+
+    animate(0);
+
+    window.addEventListener("resize", () => {
+      const width = container.clientWidth;
+      camera.aspect = width / 320;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width,320);
+    });
+  };
+
+  loader.onerror = function () {
+    alert("Could not load the 3D engine. Please check your internet connection.");
+  };
+
+  document.body.appendChild(loader);
+})();
+</script>
 </body>
 </html>
