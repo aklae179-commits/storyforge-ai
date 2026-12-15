@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StoryForge AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0c12;color:#f5f5fa;font-family:Arial,sans-serif}
+header{height:70px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #252634;background:#10111a}
+.logo{font-size:21px;font-weight:800;letter-spacing:-1px}
+.logo span{color:#9575ff}
+.tag{font-size:11px;background:#262039;color:#bba8ff;padding:7px 11px;border-radius:20px}
+main{max-width:1050px;margin:45px auto;padding:0 20px}
+h1{font-size:38px;margin:0 0 12px;letter-spacing:-1.5px}
+.sub{color:#9698a9;line-height:1.6;margin-bottom:35px}
+.panel{background:#141520;border:1px solid #292a3a;border-radius:17px;padding:24px;margin-bottom:22px}
+.label{font-size:13px;font-weight:bold;margin-bottom:12px;display:block}
+textarea{width:100%;height:145px;resize:vertical;background:#0c0d15;border:1px solid #343548;border-radius:11px;color:white;padding:16px;font:14px Arial;outline:none}
+textarea:focus,select:focus{border-color:#9575ff}
+textarea::placeholder{color:#77798b}
+.hint{color:#85879a;font-size:11px;margin-top:9px}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+select{width:100%;background:#0c0d15;border:1px solid #343548;color:white;border-radius:10px;padding:13px;font-size:13px}
+.generate{width:100%;padding:17px;border:0;border-radius:11px;background:linear-gradient(100deg,#7655ed,#a16bfa);color:white;font-weight:bold;font-size:15px;cursor:pointer;margin-top:20px}
+.generate:hover{opacity:.9}
+.notice{display:none;background:#211d35;border:1px solid #59448c;padding:15px;border-radius:10px;color:#d8ccff;font-size:13px;line-height:1.6;margin-top:16px}
+.section-title{font-size:17px;font-weight:bold;margin:30px 0 15px}
+.empty{border:1px dashed #38394b;border-radius:15px;padding:40px 20px;text-align:center;color:#9294a6}
+.empty .icon{font-size:35px;margin-bottom:12px}
+.empty p{font-size:13px;line-height:1.6}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.step{background:#141520;border:1px solid #292a3a;border-radius:12px;padding:17px}
+.step b{font-size:13px}
+.step p{font-size:11px;color:#9294a6;line-height:1.5}
+footer{text-align:center;padding:35px;color:#6e7080;font-size:11px}
+@media(max-width:600px){
+h1{font-size:29px}
+main{margin:30px auto}
+.panel{padding:17px}
+.steps{grid-template-columns:1fr}
+.settings{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">✦ StoryForge<span> AI</span></div>
+  <div class="tag">BETA VERSION</div>
+</header>
+
+<main>
+  <h1>Turn stories into videos.</h1>
+  <div class="sub">Your imagination. Your story. Your AI-powered Roblox cinematic videos.</div>
+
+  <div class="panel">
+    <label class="label">✦ DESCRIBE YOUR STORY</label>
+    <textarea id="story" placeholder="Example: A lonely Roblox player discovers a mysterious door in an abandoned school. Every night, strange things happen..."></textarea>
+    <div class="hint">Describe your characters, events and the ending. Our Story AI will turn it into scenes.</div>
+
+    <div style="height:25px"></div>
+    <div class="settings">
+      <div>
+        <label class="label">VIDEO STYLE</label>
+        <select id="style">
+          <option value="Roblox 3D Cinematic">Roblox 3D Cinematic</option>
+          <option value="Roblox Horror">Roblox Horror</option>
+          <option value="Roblox Cartoon">Roblox Cartoon</option>
+          <option value="Roblox Realistic">Roblox Realistic</option>
+        </select>
+      </div>
+      <div>
+        <label class="label">VIDEO DURATION</label>
+        <select id="duration">
+          <option value="30 seconds">30 seconds</option>
+          <option value="60 seconds" selected>1 minute</option>
+          <option value="90 seconds">1.5 minutes</option>
+          <option value="120 seconds">2 minutes</option>
+          <option value="180 seconds">3 minutes</option>
+        </select>
+      </div>
+      <div>
+        <label class="label">VIDEO FORMAT</label>
+        <select id="format">
+          <option value="9:16 Vertical">9:16 Vertical (TikTok)</option>
+          <option value="16:9 Landscape">16:9 Landscape (YouTube)</option>
+          <option value="1:1 Square">1:1 Square</option>
+        </select>
+      </div>
+      <div>
+        <label class="label">VOICE LANGUAGE</label>
+        <select id="voice">
+          <option value="English">English</option>
+          <option value="Burmese">Burmese</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="generate" onclick="generate()">✦ Generate My Story</button>
+    <div class="notice" id="notice"></div>
+  </div>
+
+  <div class="section-title">Your video library</div>
+  <div class="empty">
+    <div class="icon">🎬</div>
+    <b>No videos yet</b>
+    <p>Your generated stories will appear here.<br>Start by creating your first story!</p>
+  </div>
+
+  <div class="section-title">How StoryForge works</div>
+  <div class="steps">
+    <div class="step">
+      <b>01 — Your Story</b>
+      <p>Describe anything you want to happen.</p>
+    </div>
+    <div class="step">
+      <b>02 — AI Creation</b>
+      <p>AI creates characters, scenes, animations and narration.</p>
+    </div>
+    <div class="step">
+      <b>03 — Your Video</b>
+      <p>Everything gets assembled into a downloadable MP4.</p>
+    </div>
+  </div>
+</main>
+
+<footer>STORYFORGE AI © 2026 · CREATE WITHOUT LIMITS</footer>
+
+<script>
+function generate(){
+  const story=document.getElementById('story').value.trim();
+  const notice=document.getElementById('notice');
+
+  if(!story){
+    notice.style.display='block';
+    notice.innerText='Please enter a story prompt first!';
+    return;
+  }
+
+  const settings={
+    story:story,
+    style:document.getElementById('style').value,
+    duration:document.getElementById('duration').value,
+    format:document.getElementById('format').value,
+    voice:document.getElementById('voice').value
+  };
+
+  localStorage.setItem('storyforge_prompt',JSON.stringify(settings));
+
+  notice.style.display='block';
+  notice.innerText='Your story prompt has been saved! The AI generation backend is the next development step. No video has been generated yet.';
+}
+</script>
+</body>
+</html>
