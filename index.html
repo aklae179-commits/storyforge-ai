@@ -127,30 +127,89 @@ main{margin:30px auto}
 
 <footer>STORYFORGE AI © 2026 · CREATE WITHOUT LIMITS</footer>
 
-<script>
-function generate(){
-  const story=document.getElementById('story').value.trim();
-  const notice=document.getElementById('notice');
 
-  if(!story){
-    notice.style.display='block';
-    notice.innerText='Please enter a story prompt first!';
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://bzlmtcltvwuvwrgvnwqu.supabase.co";
+const SUPABASE_KEY = "sb_publishable_IR3yftHNRCsmNo5-4YA_Og_6bYBJhGG";
+
+const sb = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const notice = document.getElementById("notice");
+
+function showMessage(message) {
+  notice.style.display = "block";
+  notice.innerText = message;
+}
+
+async function initialize() {
+  try {
+    const { data } = await sb.auth.getSession();
+
+    if (!data.session) {
+      const { error } = await sb.auth.signInAnonymously();
+      if (error) throw error;
+    }
+
+    console.log("StoryForge connected!");
+  } catch (error) {
+    console.error(error);
+    showMessage("Connection error: " + error.message);
+  }
+}
+
+async function generate() {
+  const story = document.getElementById("story").value.trim();
+
+  if (!story) {
+    showMessage("Please enter your story first!");
     return;
   }
 
-  const settings={
-    story:story,
-    style:document.getElementById('style').value,
-    duration:document.getElementById('duration').value,
-    format:document.getElementById('format').value,
-    voice:document.getElementById('voice').value
-  };
+  const button = document.querySelector(".generate");
+  button.disabled = true;
+  button.innerText = "Submitting story...";
 
-  localStorage.setItem('storyforge_prompt',JSON.stringify(settings));
+  try {
+    const settings = {
+      story,
+      style: document.getElementById("style").value,
+      duration: document.getElementById("duration").value,
+      format: document.getElementById("format").value,
+      voice: document.getElementById("voice").value
+    };
 
-  notice.style.display='block';
-  notice.innerText='Your story prompt has been saved! The AI generation backend is the next development step. No video has been generated yet.';
+    const { data, error } = await sb.functions.invoke(
+      "generate-video",
+      { body: settings }
+    );
+
+    if (error) throw error;
+    if (!data || !data.success) {
+      throw new Error(data?.error || "Could not submit story");
+    }
+
+    showMessage(
+      "Your story has been submitted successfully! Job ID: " +
+      data.job.id +
+      ". Video generation will be connected in the next stage."
+    );
+
+  } catch (error) {
+    console.error(error);
+    showMessage("Generation request failed: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.innerText = "✦ Generate My Story";
+  }
 }
+
+initialize();
 </script>
+
 </body>
 </html>
