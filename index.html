@@ -214,7 +214,7 @@ const checkStory = async () => {
   }
 
   if (job.story_plan) {
-    window.storyForgeDisplayScenes(job.story_plan);
+    window.storyForgeDisplayScenes(job.story_plan, jobId);
     showMessage("Your AI story scenes are ready!");
     return;
   }
@@ -438,7 +438,7 @@ initialize();
   const main = document.querySelector("main");
   main.appendChild(panel);
 
-  window.storyForgeDisplayScenes = function(plan) {
+  window.storyForgeDisplayScenes = function(plan, jobId) {
     const target = document.getElementById("sf-scenes");
     const scenes = plan?.scenes || [];
 
@@ -480,8 +480,65 @@ initialize();
         card.appendChild(el);
       });
 
+      const controls = document.createElement("div");
+      controls.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;margin-top:14px";
+
+      const generateButton = document.createElement("button");
+      generateButton.textContent = "Generate 4-second clip";
+      generateButton.style.cssText = "padding:11px 14px;border:0;border-radius:9px;background:#7655ed;color:white;font-weight:bold;cursor:pointer";
+      generateButton.onclick = () => requestSceneClip(jobId, Number(scene.scene_number || index + 1), "generate", generateButton);
+
+      const statusButton = document.createElement("button");
+      statusButton.textContent = "Check clip status";
+      statusButton.style.cssText = "padding:11px 14px;border:1px solid #514080;border-radius:9px;background:#171525;color:#d8ccff;font-weight:bold;cursor:pointer";
+      statusButton.onclick = () => requestSceneClip(jobId, Number(scene.scene_number || index + 1), "status", statusButton);
+
+      const clipStatus = document.createElement("p");
+      clipStatus.id = "sf-clip-status-" + Number(scene.scene_number || index + 1);
+      clipStatus.style.cssText = "font-size:12px;line-height:1.5;color:#bba8ff;margin:10px 0 0";
+      clipStatus.textContent = "Video generation is locked until the $0 trial is confirmed. No paid request will be sent.";
+
+      controls.appendChild(generateButton);
+      controls.appendChild(statusButton);
+      card.appendChild(controls);
+      card.appendChild(clipStatus);
       target.appendChild(card);
     });
+
+  window.requestSceneClip = async function(jobId, sceneNumber, action, button) {
+    const status = document.getElementById("sf-clip-status-" + sceneNumber);
+    const originalText = button.textContent;
+    button.disabled = true;
+    button.textContent = action === "generate" ? "Checking free access..." : "Checking...";
+    try {
+      const { data, error } = await sb.functions.invoke("generate-scene-clips", {
+        body: { action, job_id: jobId, scene_number: sceneNumber }
+      });
+      if (error) throw error;
+      if (!data || !data.success) {
+        if (data?.free_only_lock || data?.error) throw new Error(data.error || "Request was blocked.");
+        throw new Error("Could not process this scene.");
+      }
+      const clip = data.clip || {};
+      if (clip.status === "completed" && clip.result_url) {
+        status.innerHTML = "";
+        const video = document.createElement("video");
+        video.controls = true;
+        video.playsInline = true;
+        video.src = clip.result_url;
+        video.style.cssText = "display:block;width:100%;max-width:560px;margin-top:10px;border-radius:10px";
+        status.appendChild(document.createTextNode("Scene clip ready."));
+        status.appendChild(video);
+      } else {
+        status.textContent = "Clip status: " + (clip.status || "processing") + (clip.error_message ? " — " + clip.error_message : "");
+      }
+    } catch (err) {
+      status.textContent = err.message || "Could not process this scene.";
+    } finally {
+      button.disabled = false;
+      button.textContent = originalText;
+    }
+  };
   };
 })();
 </script>
