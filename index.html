@@ -533,7 +533,19 @@ initialize();
         status.textContent = "Clip status: " + (clip.status || "processing") + (clip.error_message ? " — " + clip.error_message : "");
       }
     } catch (err) {
-      status.textContent = err.message || "Could not process this scene.";
+      let message = err?.message || "Could not process this scene.";
+      // Supabase FunctionsHttpError stores the Edge Function response in err.context.
+      // Read its JSON body so users see the actual server error, not only "non-2xx".
+      try {
+        if (err?.context && typeof err.context.clone === "function") {
+          const response = err.context.clone();
+          const payload = await response.json();
+          if (payload?.error) message = payload.error;
+        }
+      } catch (_) {
+        // Keep the original message if the response body is unavailable.
+      }
+      status.textContent = message;
     } finally {
       button.disabled = false;
       button.textContent = originalText;
