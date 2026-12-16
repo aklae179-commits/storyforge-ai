@@ -374,5 +374,82 @@ initialize();
   document.body.appendChild(loader);
 })();
 </script>
+  <script>
+(function () {
+  const panel = document.createElement("section");
+
+  panel.style.cssText = `
+    max-width:1000px;
+    margin:25px auto;
+    padding:22px;
+    background:#141520;
+    border:1px solid #39305d;
+    border-radius:18px;
+    color:white;
+    font-family:Arial,sans-serif;
+  `;
+
+  panel.innerHTML = `
+    <h2>🎬 AI Scene Director</h2>
+    <p style="color:#aaa;font-size:13px">
+      Your stories will be divided into cinematic scenes.
+    </p>
+    <div id="sf-scenes">
+      <div style="padding:20px;text-align:center;color:#aaa">
+        Generate a story to prepare your scenes.
+      </div>
+    </div>
+  `;
+
+  const main = document.querySelector("main");
+  main.appendChild(panel);
+
+  window.storyForgeDisplayScenes = function(plan) {
+    const target = document.getElementById("sf-scenes");
+    const scenes = plan?.scenes || [];
+
+    if (!scenes.length) {
+      target.innerHTML = "No scenes found in this story.";
+      return;
+    }
+
+    target.innerHTML = "";
+
+    scenes.forEach((scene, index) => {
+      const card = document.createElement("div");
+
+      card.style.cssText = `
+        padding:16px;
+        margin-top:12px;
+        background:#0c0d15;
+        border:1px solid #343548;
+        border-radius:12px;
+      `;
+
+      const heading = document.createElement("h3");
+      heading.textContent = "Scene " + (scene.scene_number || index + 1);
+
+      const description = document.createElement("p");
+      description.textContent = scene.description || "";
+
+      const visual = document.createElement("p");
+      visual.textContent = "Visual: " + (scene.visual_prompt || "");
+
+      const camera = document.createElement("p");
+      camera.textContent = "Camera: " + (scene.camera || "");
+
+      const narration = document.createElement("p");
+      narration.textContent = "Narration: " + (scene.narration || "");
+
+      [heading, description, visual, camera, narration].forEach(el => {
+        el.style.cssText = "font-size:13px;line-height:1.6;color:#ccc";
+        card.appendChild(el);
+      });
+
+      target.appendChild(card);
+    });
+  };
+})();
+</script>
 </body>
 </html>
