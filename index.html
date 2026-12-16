@@ -193,11 +193,45 @@ async function generate() {
       throw new Error(data?.error || "Could not submit story");
     }
 
-    showMessage(
-      "Your story has been submitted successfully! Job ID: " +
-      data.job.id +
-      ". Video generation will be connected in the next stage."
-    );
+    showMessage("Story submitted! Preparing your AI scenes...");
+
+const jobId = data.job.id;
+
+let attempts = 0;
+
+const checkStory = async () => {
+  attempts++;
+
+  const { data: job, error } = await sb
+    .from("video_jobs")
+    .select("story_plan, status, error_message")
+    .eq("id", jobId)
+    .single();
+
+  if (error) {
+    showMessage("Job submitted, but we couldn't load the story yet.");
+    return;
+  }
+
+  if (job.story_plan) {
+    window.storyForgeDisplayScenes(job.story_plan);
+    showMessage("Your AI story scenes are ready!");
+    return;
+  }
+
+  if (job.status === "failed") {
+    showMessage("Story generation failed: " + job.error_message);
+    return;
+  }
+
+  if (attempts < 30) {
+    setTimeout(checkStory, 2000);
+  } else {
+    showMessage("Your story is still processing. Please try again shortly.");
+  }
+};
+
+checkStory();
 
   } catch (error) {
     console.error(error);
