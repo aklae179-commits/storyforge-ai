@@ -495,7 +495,7 @@ initialize();
 
       const retryButton = document.createElement("button");
       retryButton.textContent = "Retry Scene";
-      retryButton.style.cssText = "display:none;padding:11px 14px;border:0;border-radius:9px;background:#27865a;color:white;font-weight:bold;cursor:pointer";
+      retryButton.style.cssText = "display:inline-block;padding:11px 14px;border:0;border-radius:9px;background:#27865a;color:white;font-weight:bold;cursor:pointer";
       retryButton.onclick = () => requestSceneClip(jobId, Number(scene.scene_number || index + 1), "retry", retryButton);
 
       const clipStatus = document.createElement("p");
