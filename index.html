@@ -493,6 +493,11 @@ initialize();
       statusButton.style.cssText = "padding:11px 14px;border:1px solid #514080;border-radius:9px;background:#171525;color:#d8ccff;font-weight:bold;cursor:pointer";
       statusButton.onclick = () => requestSceneClip(jobId, Number(scene.scene_number || index + 1), "status", statusButton);
 
+      const retryButton = document.createElement("button");
+      retryButton.textContent = "Retry Scene";
+      retryButton.style.cssText = "display:none;padding:11px 14px;border:0;border-radius:9px;background:#27865a;color:white;font-weight:bold;cursor:pointer";
+      retryButton.onclick = () => requestSceneClip(jobId, Number(scene.scene_number || index + 1), "retry", retryButton);
+
       const clipStatus = document.createElement("p");
       clipStatus.id = "sf-clip-status-" + Number(scene.scene_number || index + 1);
       clipStatus.style.cssText = "font-size:12px;line-height:1.5;color:#bba8ff;margin:10px 0 0";
@@ -500,6 +505,7 @@ initialize();
 
       controls.appendChild(generateButton);
       controls.appendChild(statusButton);
+      controls.appendChild(retryButton);
       card.appendChild(controls);
       card.appendChild(clipStatus);
       target.appendChild(card);
@@ -520,6 +526,10 @@ initialize();
         throw new Error("Could not process this scene.");
       }
       const clip = data.clip || {};
+      const retryControl = document.querySelectorAll("#sf-scenes button");
+      const card = status.closest("div");
+      const retryButton = card ? Array.from(card.querySelectorAll("button")).find(b => b.textContent === "Retry Scene") : null;
+      if (retryButton) retryButton.style.display = clip.status === "failed" ? "inline-block" : "none";
       if (clip.status === "completed" && clip.result_url) {
         status.innerHTML = "";
         const video = document.createElement("video");
@@ -546,6 +556,11 @@ initialize();
         // Keep the original message if the response body is unavailable.
       }
       status.textContent = message;
+      if (action === "retry") {
+        const card = status.closest("div");
+        const retryButton = card ? Array.from(card.querySelectorAll("button")).find(b => b.textContent === "Retry Scene") : null;
+        if (retryButton) retryButton.style.display = "inline-block";
+      }
     } finally {
       button.disabled = false;
       button.textContent = originalText;
